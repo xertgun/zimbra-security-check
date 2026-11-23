@@ -3,7 +3,7 @@
 # Script Name : zimbra-security-check.sh
 # Description : Daily integrity scanner and security reporter for Zimbra ZCS
 # Tested On   : Zimbra Collaboration Suite 8.8.15 (ZCS 8.8.15 GA)
-# Version     : 2.0.5
+# Version     : 2.0.6
 # Author      : EGTA Software (Ertan Günay)
 # Repository  : https://github.com/xertgun/zimbra-security-check
 # ==============================================================================
@@ -11,7 +11,7 @@
 # ------------------------------------------------------------------------------
 # CONFIGURATION AREA (User Specific Settings)
 # ------------------------------------------------------------------------------
-VERSION="2.0.5"
+VERSION="2.0.6"
 DEFAULT_LANG="tr" # Language Selection: tr (Turkish), en (English), de (German), fr (French), es (Spanish)
 MAIL_FROM="Zimbra Security <zimbra@yourdomain.com>"
 MAIL_TO="Zimbra Administrator <admin@yourdomain.com>"
@@ -64,8 +64,13 @@ if [ -n "$RAW_PROC_SCAN" ]; then
   DETECTED_PIDS=$(echo "$RAW_PROC_SCAN" | awk '{print $2}' | tr '\n' ' ' | sed 's/ $//')
 fi
 
-# 3. Zimbra Crontab Inspection
-CRON_SCAN=$(crontab -u zimbra -l 2>/dev/null | grep -vE "^#|^$" | grep -v "zimbra")
+# 3. Zimbra Crontab Inspection (Unauthorized entries & Empty/Missing crontab check)
+RAW_CRON=$(crontab -u zimbra -l 2>/dev/null)
+CRON_SCAN=$(echo "$RAW_CRON" | grep -vE "^#|^$" | grep -v "zimbra")
+CRON_EMPTY=0
+if [ -z "$RAW_CRON" ] || ! echo "$RAW_CRON" | grep -q "zmdailyreport"; then
+    CRON_EMPTY=1
+fi
 
 # Status Label Definitions
 TMP_STATUS="✅ ${MSG_STATUS_CLEAN}"
@@ -85,7 +90,13 @@ elif [ -n "$RAW_PROC_SCAN" ]; then
 fi
 
 CRON_STATUS="✅ ${MSG_STATUS_CLEAN}"
-[ -n "$CRON_SCAN" ] && CRON_STATUS="❌ ${MSG_STATUS_CRON}" && ALERT=1
+if [ -n "$CRON_SCAN" ]; then
+    CRON_STATUS="❌ ${MSG_STATUS_CRON}"
+    ALERT=1
+elif [ $CRON_EMPTY -eq 1 ]; then
+    CRON_STATUS="❌ ${MSG_STATUS_CRON_EMPTY}"
+    ALERT=1
+fi
 
 # ------------------------------------------------------------------------------
 # HTML REPORT GENERATION
@@ -215,6 +226,15 @@ fi
 # 4. Cron Audits
 if [ -n "$CRON_SCAN" ]; then
   echo "<h3>❌ Suspicious Lines in Zimbra Crontab</h3><pre>${CRON_SCAN}</pre>" >> "$REPORT_FILE"
+fi
+
+if [ $CRON_EMPTY -eq 1 ]; then
+  cat <<EOF >> "$REPORT_FILE"
+  <div class="config-warn">
+    <strong>⚠️ ${MSG_CRON_EMPTY_TITLE}</strong><br>
+    ${MSG_CRON_EMPTY_TEXT}
+  </div>
+EOF
 fi
 
 if [ -n "$NEW_WEB_FILES" ]; then
