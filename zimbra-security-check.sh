@@ -3,7 +3,7 @@
 # Script Name : zimbra-security-check.sh
 # Description : Daily integrity scanner and security reporter for Zimbra ZCS
 # Tested On   : Zimbra Collaboration Suite 8.8.15 (ZCS 8.8.15 GA)
-# Version     : 2.0.6
+# Version     : 2.0.7
 # Author      : EGTA Software (Ertan Günay)
 # Repository  : https://github.com/xertgun/zimbra-security-check
 # ==============================================================================
@@ -11,7 +11,7 @@
 # ------------------------------------------------------------------------------
 # CONFIGURATION AREA (User Specific Settings)
 # ------------------------------------------------------------------------------
-VERSION="2.0.6"
+VERSION="2.0.7"
 DEFAULT_LANG="tr" # Language Selection: tr (Turkish), en (English), de (German), fr (French), es (Spanish)
 MAIL_FROM="Zimbra Security <zimbra@yourdomain.com>"
 MAIL_TO="Zimbra Administrator <admin@yourdomain.com>"
@@ -66,7 +66,7 @@ fi
 
 # 3. Zimbra Crontab Inspection (Unauthorized entries & Empty/Missing crontab check)
 RAW_CRON=$(crontab -u zimbra -l 2>/dev/null)
-CRON_SCAN=$(echo "$RAW_CRON" | grep -vE "^#|^$" | grep -v "zimbra")
+CRON_SCAN=$(echo "$RAW_CRON" | grep -vE "^#|^$|^SHELL=/bin/bash$" | grep -v "zimbra")
 CRON_EMPTY=0
 if [ -z "$RAW_CRON" ] || ! echo "$RAW_CRON" | grep -q "zmdailyreport"; then
     CRON_EMPTY=1

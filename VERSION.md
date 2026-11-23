@@ -1,5 +1,12 @@
 # Zimbra Security Check - Version History
 
+## [v2.0.7] - 2026-11-23
+- **Crontab False-Positive Fix:** Whitelisted the standard `^SHELL=/bin/bash$` environment line in `zimbra-security-check.sh` to prevent false alarms on clean Zimbra crontab templates.
+
+## [v2.0.6] - 2026-11-23
+- **Crontab Integrity Check:** Added automated detection for empty or missing `zimbra` user crontabs (`zmdailyreport` presence check) with localized warning banners across all language files (`lang/*.conf`).
+- **Localization Fix:** Fixed a Turkish typo (`Termital` -> `Terminal`) in `lang/tr.conf`.
+
 ## [v2.0.5] - 2026-10-22
 - **Russian Language Support:** Added `lang/ru.conf` for complete Russian localization.
 - **Installer Update:** Updated `install.sh` to include Russian language selection option.
