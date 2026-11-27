@@ -3,7 +3,7 @@
 # Script Name : zimbra-security-check.sh
 # Description : Daily integrity scanner and security reporter for Zimbra ZCS
 # Tested On   : Zimbra Collaboration Suite 8.8.15 (ZCS 8.8.15 GA)
-# Version     : 2.0.7
+# Version     : 2.1.0
 # Author      : EGTA Software (Ertan Günay)
 # Repository  : https://github.com/xertgun/zimbra-security-check
 # ==============================================================================
@@ -11,7 +11,7 @@
 # ------------------------------------------------------------------------------
 # CONFIGURATION AREA (User Specific Settings)
 # ------------------------------------------------------------------------------
-VERSION="2.0.7"
+VERSION="2.1.0"
 DEFAULT_LANG="tr" # Language Selection: tr (Turkish), en (English), de (German), fr (French), es (Spanish)
 MAIL_FROM="Zimbra Security <zimbra@yourdomain.com>"
 MAIL_TO="Zimbra Administrator <admin@yourdomain.com>"
@@ -22,6 +22,9 @@ REPORT_FILE="/tmp/sec_report_$$.html"
 # Telegram Bot Credentials (Leave empty if not using Telegram alerts)
 TELEGRAM_BOT_TOKEN="YOUR_TELEGRAM_BOT_TOKEN"
 TELEGRAM_CHAT_ID="YOUR_TELEGRAM_CHAT_ID"
+
+# Allowed Zimbra Admin Accounts (Space-separated list, e.g. "admin@yourdomain.com")
+ALLOWED_ADMINS="admin@yourdomain.com"
 
 # ------------------------------------------------------------------------------
 # LOCALIZATION (i18n) SETUP
@@ -72,6 +75,26 @@ if [ -z "$RAW_CRON" ] || ! echo "$RAW_CRON" | grep -q "zmdailyreport"; then
     CRON_EMPTY=1
 fi
 
+# 4. Admin Account & Zimbra SSH Key Audit
+UNAUTHORIZED_ADMINS=""
+if [ -n "$ALLOWED_ADMINS" ]; then
+    for acct in $(su - zimbra -c "zmprov -l gaaa" 2>/dev/null); do
+        if [[ ! " $ALLOWED_ADMINS " =~ " $acct " ]]; then
+            UNAUTHORIZED_ADMINS="${UNAUTHORIZED_ADMINS}${acct}"$'\n'
+        fi
+    done
+fi
+
+ZIMBRA_PUB_KEY=$(cat /opt/zimbra/.ssh/zimbra_identity.pub 2>/dev/null)
+ZIMBRA_SSH_KEYS=""
+if [ -f "/opt/zimbra/.ssh/authorized_keys" ]; then
+    if [ -n "$ZIMBRA_PUB_KEY" ]; then
+        ZIMBRA_SSH_KEYS=$(grep -v -F "$ZIMBRA_PUB_KEY" /opt/zimbra/.ssh/authorized_keys | grep -vE "^#|^$")
+    else
+        ZIMBRA_SSH_KEYS=$(grep -vE "^#|^$" /opt/zimbra/.ssh/authorized_keys)
+    fi
+fi
+
 # Status Label Definitions
 TMP_STATUS="✅ ${MSG_STATUS_CLEAN}"
 [ -n "$TMP_SCAN" ] && TMP_STATUS="❌ ${MSG_STATUS_SUSPICIOUS}" && ALERT=1
@@ -95,6 +118,18 @@ if [ -n "$CRON_SCAN" ]; then
     ALERT=1
 elif [ $CRON_EMPTY -eq 1 ]; then
     CRON_STATUS="❌ ${MSG_STATUS_CRON_EMPTY}"
+    ALERT=1
+fi
+
+ADMIN_STATUS="✅ ${MSG_STATUS_CLEAN:-Clean}"
+if [ -n "$UNAUTHORIZED_ADMINS" ]; then
+    ADMIN_STATUS="❌ ${MSG_STATUS_ADMIN:-Unauthorized Admin!}"
+    ALERT=1
+fi
+
+SSH_KEY_STATUS="✅ ${MSG_STATUS_CLEAN:-Clean}"
+if [ -n "$ZIMBRA_SSH_KEYS" ]; then
+    SSH_KEY_STATUS="❌ ${MSG_STATUS_SSH:-Unauthorized SSH Key!}"
     ALERT=1
 fi
 
@@ -152,6 +187,8 @@ cat <<EOF >> "$REPORT_FILE"
     <tr><td><b>${MSG_ROW_NEW}</b></td><td>Jetty & Mailboxd Webapps</td><td>${NEW_FILES_STATUS}</td></tr>
     <tr><td><b>${MSG_ROW_PROC}</b></td><td>Zimbra Active Processes (ps aux)</td><td>${PROC_STATUS}</td></tr>
     <tr><td><b>${MSG_ROW_CRON}</b></td><td>crontab -u zimbra</td><td>${CRON_STATUS}</td></tr>
+    <tr><td><b>${MSG_ROW_ADMIN:-Admin Account Audit}</b></td><td>zmprov gaaa</td><td>${ADMIN_STATUS}</td></tr>
+    <tr><td><b>${MSG_ROW_SSH:-Zimbra SSH Key Audit}</b></td><td>/opt/zimbra/.ssh</td><td>${SSH_KEY_STATUS}</td></tr>
   </table>
 EOF
 
@@ -226,6 +263,31 @@ fi
 # 4. Cron Audits
 if [ -n "$CRON_SCAN" ]; then
   echo "<h3>❌ Suspicious Lines in Zimbra Crontab</h3><pre>${CRON_SCAN}</pre>" >> "$REPORT_FILE"
+fi
+
+# 5. Admin & SSH Key Audits
+if [ -n "$UNAUTHORIZED_ADMINS" ]; then
+  echo "<h3>❌ ${MSG_ADMIN_TABLE_TITLE:-Unauthorized Zimbra Admin Accounts Detected}</h3><pre>${UNAUTHORIZED_ADMINS}</pre>" >> "$REPORT_FILE"
+  CLEAN_ADMIN_CMDS=""
+  for bad_admin in $UNAUTHORIZED_ADMINS; do
+    CLEAN_ADMIN_CMDS="${CLEAN_ADMIN_CMDS}sudo su - zimbra -c \"zmprov ma ${bad_admin} zimbraIsAdminAccount FALSE\"&#10;"
+  done
+  cat <<EOF >> "$REPORT_FILE"
+  <div class="cmd-box">
+    <span class="cmd-title">📋 ${MSG_CMD_REMEDIATION}</span>
+    <textarea class="cmd-code" rows="2" onclick="this.select();" readonly>${CLEAN_ADMIN_CMDS}</textarea>
+  </div>
+EOF
+fi
+
+if [ -n "$ZIMBRA_SSH_KEYS" ]; then
+  echo "<h3>❌ ${MSG_SSH_TABLE_TITLE:-Unauthorized SSH Keys in /opt/zimbra/.ssh/authorized_keys}</h3><pre>${ZIMBRA_SSH_KEYS}</pre>" >> "$REPORT_FILE"
+  cat <<EOF >> "$REPORT_FILE"
+  <div class="cmd-box">
+    <span class="cmd-title">📋 ${MSG_CMD_REMEDIATION}</span>
+    <textarea class="cmd-code" rows="2" onclick="this.select();" readonly>sudo cp /opt/zimbra/.ssh/zimbra_identity.pub /opt/zimbra/.ssh/authorized_keys &amp;&amp; sudo chown zimbra:zimbra /opt/zimbra/.ssh/authorized_keys</textarea>
+  </div>
+EOF
 fi
 
 if [ $CRON_EMPTY -eq 1 ]; then

@@ -1,7 +1,7 @@
 #!/bin/bash
 # ==============================================================================
 # Project Name : Zimbra Security & Integrity Checker
-# Description  : Automated installer for Zimbra ZCS Security Monitoring (v2.0.7)
+# Description  : Automated installer for Zimbra ZCS Security Monitoring (v2.1.0)
 # Author       : EGTA Software (Ertan Günay)
 # ==============================================================================
 
@@ -80,6 +80,7 @@ USER_TO="Zimbra Administrator <admin@${USER_DOMAIN}>"
 # Update variables inside the script dynamically using sed
 sed -i "s|MAIL_FROM=\".*\"|MAIL_FROM=\"${USER_FROM}\"|g" zimbra-security-check.sh
 sed -i "s|MAIL_TO=\".*\"|MAIL_TO=\"${USER_TO}\"|g" zimbra-security-check.sh
+sed -i "s|ALLOWED_ADMINS=\".*\"|ALLOWED_ADMINS=\"admin@${USER_DOMAIN}\"|g" zimbra-security-check.sh
 sed -i "s|DEFAULT_LANG=\".*\"|DEFAULT_LANG=\"${USER_LANG}\"|g" zimbra-security-check.sh
 
 if [ -n "$USER_TG_TOKEN" ]; then

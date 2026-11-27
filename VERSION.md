@@ -1,5 +1,10 @@
 # Zimbra Security Check - Version History
 
+## [v2.1.0] - 2026-11-27
+- **Admin Account Audit:** Added automated detection (`zmprov -l gaaa`) for unauthorized Zimbra administrator accounts against `ALLOWED_ADMINS` whitelist, generating one-click privilege revocation commands.
+- **Zimbra SSH Key Integrity Audit:** Added validation of `/opt/zimbra/.ssh/authorized_keys` against `zimbra_identity.pub` to detect rogue SSH backdoor keys without false positives.
+- **Installer & i18n Update:** Updated `install.sh` to auto-configure `ALLOWED_ADMINS` and added localized labels across all 6 language files (`en`, `tr`, `de`, `fr`, `es`, `ru`).
+
 ## [v2.0.7] - 2026-11-23
 - **Crontab False-Positive Fix:** Whitelisted the standard `^SHELL=/bin/bash$` environment line in `zimbra-security-check.sh` to prevent false alarms on clean Zimbra crontab templates.
 
