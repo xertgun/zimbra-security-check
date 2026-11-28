@@ -1,5 +1,8 @@
 # Zimbra Security Check - Version History
 
+## [v2.1.1] - 2026-11-28
+- **Process Whitelist Update:** Added `/opt/zimbra/bin/mysql` to `zimbra-security-excludes.conf` to prevent false-positive alerts during routine Zimbra database maintenance and status queries.
+
 ## [v2.1.0] - 2026-11-27
 - **Admin Account Audit:** Added automated detection (`zmprov -l gaaa`) for unauthorized Zimbra administrator accounts against `ALLOWED_ADMINS` whitelist, generating one-click privilege revocation commands.
 - **Zimbra SSH Key Integrity Audit:** Added validation of `/opt/zimbra/.ssh/authorized_keys` against `zimbra_identity.pub` to detect rogue SSH backdoor keys without false positives.

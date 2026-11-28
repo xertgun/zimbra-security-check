@@ -3,7 +3,7 @@
 # Script Name : zimbra-security-check.sh
 # Description : Daily integrity scanner and security reporter for Zimbra ZCS
 # Tested On   : Zimbra Collaboration Suite 8.8.15 (ZCS 8.8.15 GA)
-# Version     : 2.1.0
+# Version     : 2.1.1
 # Author      : EGTA Software (Ertan Günay)
 # Repository  : https://github.com/xertgun/zimbra-security-check
 # ==============================================================================
@@ -11,7 +11,7 @@
 # ------------------------------------------------------------------------------
 # CONFIGURATION AREA (User Specific Settings)
 # ------------------------------------------------------------------------------
-VERSION="2.1.0"
+VERSION="2.1.1"
 DEFAULT_LANG="tr" # Language Selection: tr (Turkish), en (English), de (German), fr (French), es (Spanish)
 MAIL_FROM="Zimbra Security <zimbra@yourdomain.com>"
 MAIL_TO="Zimbra Administrator <admin@yourdomain.com>"
