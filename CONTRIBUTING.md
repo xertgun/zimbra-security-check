@@ -13,7 +13,7 @@ If you would like to contribute, please keep the following guidelines and instru
 * When reporting a bug, please include your system environment (Zimbra version, Operating System) and steps to reproduce it.
 
 ### 2. Localization and Language Support
-* Our project supports multiple languages (`en`, `tr`, `de`, `fr`, `es`, `ru`). 
+* Our project supports multiple languages (en, tr, de, fr, es, ru, zh).
 * If you would like to add a new language or improve existing localizations, you can update the `.conf` files under the `lang/` directory and submit a Pull Request (PR).
 
 ### 3. Code Contributions and Pull Requests

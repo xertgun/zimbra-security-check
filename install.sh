@@ -1,7 +1,7 @@
 #!/bin/bash
 # ==============================================================================
 # Project Name : Zimbra Security & Integrity Checker
-# Description  : Automated installer for Zimbra ZCS Security Monitoring (v2.1.1)
+# Description  : Automated installer for Zimbra ZCS Security Monitoring (v2.1.2)
 # Author       : EGTA Software (Ertan Günay)
 # ==============================================================================
 
@@ -24,7 +24,8 @@ echo "   3) Sprache Wählen: Deutsch (de)"
 echo "   4) Choisir la langue : Français (fr)"
 echo "   5) Elegir el idioma : Español (es)"
 echo "   6) Выберите язык: Русский (ru)"
-read -p "👉 Choose language [1-6, default: 1]: " LANG_CHOICE
+echo "   7) 选择语言: 简体中文 (zh)"
+read -p "👉 Choose language [1-7, default: 1]: " LANG_CHOICE
 
 case "$LANG_CHOICE" in
     2) USER_LANG="tr" ;;
@@ -32,6 +33,7 @@ case "$LANG_CHOICE" in
     4) USER_LANG="fr" ;;
     5) USER_LANG="es" ;;
     6) USER_LANG="ru" ;;
+    7) USER_LANG="zh" ;;
     *) USER_LANG="en" ;;
 esac
 
@@ -49,6 +51,7 @@ curl -s "${REPO_URL}/lang/de.conf" -o "lang/de.conf"
 curl -s "${REPO_URL}/lang/fr.conf" -o "lang/fr.conf"
 curl -s "${REPO_URL}/lang/es.conf" -o "lang/es.conf"
 curl -s "${REPO_URL}/lang/ru.conf" -o "lang/ru.conf"
+curl -s "${REPO_URL}/lang/zh.conf" -o "lang/zh.conf"
 
 # 5. Source the selected language file to get all messages dynamically
 echo ""

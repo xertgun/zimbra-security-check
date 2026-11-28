@@ -1,5 +1,10 @@
 # Zimbra Security Check - Version History
 
+## [v2.1.2] - 2026-11-28
+- **Chinese (Simplified) Language Support:** Added `lang/zh.conf` for complete Simplified Chinese localization.
+- **Installer & Docs Update:** Updated `install.sh`, `README.md`, and `CONTRIBUTING.md` to support Chinese language selection (`zh`).
+- **Process Whitelist Update:** Added `/opt/zimbra/bin/mysql` to `zimbra-security-excludes.conf` to prevent false-positive alerts during routine Zimbra database maintenance queries.
+
 ## [v2.1.1] - 2026-11-28
 - **Process Whitelist Update:** Added `/opt/zimbra/bin/mysql` to `zimbra-security-excludes.conf` to prevent false-positive alerts during routine Zimbra database maintenance and status queries.
 

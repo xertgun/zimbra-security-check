@@ -19,6 +19,7 @@ An automated Bash-based integrity scanner and incident response tool for Zimbra 
       - 🇫🇷 Français (`fr`) *(v2.0.1)*
       - 🇪🇸 Español (`es`) *(v2.0.3)*
       - 🇷🇺 Русский (`ru`) *(v2.0.5)*
+      - 🇨🇳 简体中文 (`zh`) *(v2.1.2)*
 
 ## 🚀 Quick Start
 
